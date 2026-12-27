@@ -1,3 +1,11 @@
+## Unreleased
+
+* Bug fixes:
+  * Preserve raw String query parameters (including duplicate keys,
+    order, and percent-encoding) instead of round-tripping them
+    through `parse_nested_query` and `build_nested_query`
+    (nicholasdixon)
+
 ## 2.3.0 / 2026-10-21
 
 * Bug fixes:
