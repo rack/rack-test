@@ -175,6 +175,25 @@ describe 'Rack::Test::Session#request' do
     last_request.GET.must_equal 'baz' => '2', 'foo' => { 'bar' => '1' }
   end
 
+  it 'preserves duplicate keys, order, and encoding in raw string params for GET requests' do
+    request '/foo?x=1&x=2', params: 'a=1&b=2+%20&a=3&c%5Bd%5D=4'
+    last_request.query_string.must_equal 'x=1&x=2&a=1&b=2+%20&a=3&c%5Bd%5D=4'
+  end
+
+  it 'preserves duplicate keys in raw string :query_params for POST requests' do
+    request '/foo', method: :post, params: { 'body' => '1' }, query_params: 'a=1&a=2'
+    last_request.query_string.must_equal 'a=1&a=2'
+    last_request.POST.must_equal 'body' => '1'
+  end
+
+  it 'preserves empty and trailing-value raw string query params' do
+    request '/foo?x=1', params: ''
+    last_request.query_string.must_equal 'x=1'
+
+    request '/foo', params: 'a=1&a='
+    last_request.query_string.must_equal 'a=1&a='
+  end
+
   it 'does not rewrite a GET query string when :params is not supplied' do
     request '/foo?a=1&b=2&c=3&e=4&d=5+%20'
     last_request.query_string.must_equal 'a=1&b=2&c=3&e=4&d=5+%20'
